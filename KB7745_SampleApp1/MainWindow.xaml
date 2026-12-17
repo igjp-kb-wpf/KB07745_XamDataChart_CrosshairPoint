@@ -1,0 +1,81 @@
+﻿<Window x:Class="KB7745_SampleApp1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ig="http://schemas.infragistics.com/xaml"
+        xmlns:local="clr-namespace:KB7745_SampleApp1"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Window.DataContext>
+        <local:MainWindowViewModel />
+    </Window.DataContext>
+    <Window.Resources>
+        <local:CrosshairPointToNearestDataPoint x:Key="crosshairPointToNearestDataPoint"/>
+        <local:CrosshairPointToAxisCoordinate x:Key="crosshairPointToAxisCoordinate"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid.Resources>
+            <Style TargetType="{x:Type StackPanel}">
+                <Setter Property="Margin" Value="5"/>
+            </Style>
+        </Grid.Resources>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <TextBlock Text="CrosshairPoint（マウスカーソル位置のワールド座標値）: " VerticalAlignment="Center"/>
+            <TextBlock VerticalAlignment="Center" Text="{Binding ElementName=xamDataChart1, Path=CrosshairPoint}">
+            </TextBlock>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <TextBlock Text="CrosshairPointの軸座標値: " VerticalAlignment="Center"/>
+            <TextBlock VerticalAlignment="Center">
+                <TextBlock.Text>
+                    <MultiBinding Converter="{StaticResource crosshairPointToAxisCoordinate}" Mode="OneWay">
+                        <Binding ElementName="xamDataChart1" Path="CrosshairPoint"/>
+                        <Binding ElementName="series"/>
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal">
+            <TextBlock Text="CrosshairPointの近傍データ: " VerticalAlignment="Center"/>
+            <TextBlock VerticalAlignment="Center">
+                <TextBlock.Text>
+                    <MultiBinding Converter="{StaticResource crosshairPointToNearestDataPoint}" Mode="OneWay">
+                        <Binding ElementName="xamDataChart1" Path="CrosshairPoint"/>
+                        <Binding ElementName="series"/>
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </StackPanel>
+
+        <ig:XamDataChart
+            x:Name="xamDataChart1" Grid.Row="3" Margin="5"
+            HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <ig:XamDataChart.Axes>
+                <ig:CategoryXAxis x:Name="xAxis" ItemsSource="{Binding SampleData}" Label="{}{Category}" Interval="1" />
+                <ig:NumericYAxis x:Name="yAxis" MinimumValue="0" MaximumValue="100" />
+            </ig:XamDataChart.Axes>
+            <ig:XamDataChart.Series>
+                <ig:LineSeries
+                    x:Name="series"
+                    ItemsSource="{Binding SampleData}" 
+                    ValueMemberPath="Value" 
+                    XAxis="{Binding ElementName=xAxis}" 
+                    YAxis="{Binding ElementName=yAxis}"
+                    >
+                </ig:LineSeries>
+            </ig:XamDataChart.Series>
+
+        </ig:XamDataChart>
+    </Grid>
+</Window>
